@@ -2,43 +2,45 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<title>Tab Stash</title>
 <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-<header>
-  <h1><img src="icons/icon48.png" alt="">Tab Stash<button id="settings" title="备份设置" class="gear">⚙</button></h1>
-  <nav>
-    <button id="tabSave" class="active">收纳标签页</button>
-    <button id="tabGroups">我的分组</button>
-  </nav>
-</header>
+<div class="toolbar">
+  <div class="seg main">
+    <label><input type="radio" name="view" value="save" checked>收纳标签页</label>
+    <label><input type="radio" name="view" value="groups">我的分组</label>
+  </div>
+  <span class="spacer"></span>
+  <button id="refresh" class="btn" title="刷新列表">刷新</button>
+  <button id="settings" class="btn" title="备份设置">备份设置</button>
+</div>
 
 <section id="saveView">
-  <div class="row">
+  <div class="toolbar sub">
     <div class="seg">
-      <label><input type="radio" name="scope" value="current" checked>当前窗口</label>
+      <label><input type="radio" name="scope" value="current" checked>来源窗口</label>
       <label><input type="radio" name="scope" value="all">所有窗口</label>
     </div>
-  </div>
-  <div class="row">
-    <input id="filter" placeholder="🔍 过滤标题/网址">
+    <input id="filter" placeholder="过滤标题/网址" type="search">
     <select id="sortBy" title="排序">
       <option value="default">默认顺序</option>
       <option value="oldest">最久未访问</option>
       <option value="newest">最近访问</option>
       <option value="active">未休眠优先</option>
     </select>
-    <button id="selAll" class="link">全选</button>
-    <button id="selNone" class="link">全不选</button>
+    <button id="selAll" class="btn">全选</button>
+    <button id="selNone" class="btn">全不选</button>
   </div>
+  <div class="thead"><span class="c-chk"></span><span class="c-title">标签页</span><span class="c-state">状态</span><span class="c-ago">最近访问</span><span class="c-act">操作</span></div>
   <div id="tabList"></div>
-  <div class="row">
+  <div class="footer">
     <input id="groupName" list="groupNames" placeholder="分组名(已有则追加,否则新建)">
     <datalist id="groupNames"></datalist>
+    <label class="chk"><input type="checkbox" id="closeAfter" checked>收纳后关闭标签页</label>
+    <span id="msg"></span>
+    <button id="saveBtn" class="btn primary">收纳选中的标签页</button>
   </div>
-  <label class="chk"><input type="checkbox" id="closeAfter" checked> 收纳后关闭这些标签页以释放内存</label>
-  <div class="row"><button id="saveBtn" class="primary">收纳选中的标签页</button></div>
-  <div id="msg"></div>
 </section>
 
 <section id="groupsView" hidden>

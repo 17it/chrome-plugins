@@ -1,5 +1,11 @@
 const $ = (id) => document.getElementById(id);
 let tabs = [];
+let originWin = null;
+const getOrigin = async () => (originWin = (await chrome.storage.local.get({ originWin: null })).originWin);
+const createTab = async (props) => {
+  try { return await chrome.tabs.create({ ...props, windowId: originWin ?? undefined }); }
+  catch (e) { return chrome.tabs.create(props); }
+};
 
 const getGroups = async () => (await chrome.storage.local.get({ groups: {} })).groups;
 const setGroups = async (groups) => {
@@ -13,13 +19,13 @@ const isRealUrl = (u) => u && /^(https?|file|ftp):/.test(u);
 function showView(v) {
   $("saveView").hidden = v !== "save";
   $("groupsView").hidden = v !== "groups";
-  $("tabSave").classList.toggle("active", v === "save");
-  $("tabGroups").classList.toggle("active", v === "groups");
   if (v === "groups") renderGroups(); else loadTabs();
 }
 
 async function loadTabs() {
-  const query = document.querySelector("input[name=scope]:checked").value === "all" ? {} : { currentWindow: true };
+  await getOrigin();
+  const all = document.querySelector("input[name=scope]:checked").value === "all" || originWin == null;
+  const query = all ? {} : { windowId: originWin };
   tabs = (await chrome.tabs.query(query)).filter((t) => isRealUrl(t.url));
   renderTabs();
   const groups = await getGroups();
@@ -50,11 +56,10 @@ function renderTabs() {
   else if (sort === "active") list.sort((a, b) => (a.discarded ? 1 : 0) - (b.discarded ? 1 : 0) || (a.lastAccessed || 0) - (b.lastAccessed || 0));
   $("tabList").innerHTML = list
     .map((t) => `<label class="tab"><input type="checkbox" data-id="${t.id}" ${selected.has(t.id) ? "checked" : ""}>
-      <img src="${t.favIconUrl ? esc(t.favIconUrl) : ""}">
-      <span title="${esc(t.url)}">${esc(t.title || t.url)}</span>
-      ${t.audible ? '<em class="tag play" title="正在播放声音">🔊</em>' : ""}
-      ${t.discarded ? '<em class="tag zzz">已休眠</em>' : `<button class="sm" data-sleep="${t.id}" title="休眠以释放内存">休眠</button>`}
-      <small class="ago">${ago(t.lastAccessed)}</small></label>`)
+      <div class="title"><img src="${t.favIconUrl ? esc(t.favIconUrl) : ""}"><span title="${esc(t.url)}">${esc(t.title || t.url)}</span></div>
+      <div class="state">${t.discarded ? "已休眠" : t.audible ? "🔊 播放中" : "活动"}</div>
+      <div class="ago">${ago(t.lastAccessed)}</div>
+      <div class="act">${t.discarded ? "" : `<button class="btn sm" data-sleep="${t.id}" title="休眠以释放内存">休眠</button>`}</div></label>`)
     .join("") || '<div class="empty">没有可收纳的标签页</div>';
 }
 
@@ -105,14 +110,13 @@ async function renderGroups() {
   if (!names.length) return ($("groups").innerHTML = '<div class="empty">还没有分组</div>');
   $("groups").innerHTML = names
     .map((n) => `<div class="group" data-g="${esc(n)}">
-      <div class="row"><h3>${esc(n)} <small>(${groups[n].length})</small></h3>
-        <button class="sm" data-act="openAll">全部打开</button>
-        <button class="sm" data-act="openNew">新窗口打开</button>
-        <button class="sm danger" data-act="delGroup">删除</button></div>
+      <div class="ghead"><h3>${esc(n)} <small>(${groups[n].length})</small></h3>
+        <button class="btn sm" data-act="openAll">全部打开</button>
+        <button class="btn sm" data-act="openNew">新窗口打开</button>
+        <button class="btn sm danger" data-act="delGroup">删除</button></div>
       <div class="items">${groups[n].map((t, i) => `<div class="tab" data-i="${i}">
-        <img src="${t.favIconUrl ? esc(t.favIconUrl) : ""}">
-        <span title="${esc(t.url)}" data-act="openOne" style="cursor:pointer">${esc(t.title)}</span>
-        <button class="sm danger" data-act="delItem">×</button></div>`).join("")}</div>
+        <div class="title"><img src="${t.favIconUrl ? esc(t.favIconUrl) : ""}"><span title="${esc(t.url)}" data-act="openOne">${esc(t.title)}</span></div>
+        <div class="act"><button class="btn sm danger" data-act="delItem">删除</button></div></div>`).join("")}</div>
     </div>`)
     .join("");
 }
@@ -124,11 +128,11 @@ $("groups").addEventListener("click", async (e) => {
   const groups = await getGroups();
   const urls = groups[g].map((t) => t.url);
   if (act === "openAll") {
-    for (const url of urls) await chrome.tabs.create({ url, active: false });
+    for (const url of urls) await createTab({ url, active: false });
   } else if (act === "openNew") {
     await chrome.windows.create({ url: urls });
   } else if (act === "openOne") {
-    chrome.tabs.create({ url: groups[g][+e.target.closest(".tab").dataset.i].url });
+    createTab({ url: groups[g][+e.target.closest(".tab").dataset.i].url });
   } else if (act === "delItem") {
     groups[g].splice(+e.target.closest(".tab").dataset.i, 1);
     if (!groups[g].length) delete groups[g];
@@ -140,8 +144,12 @@ $("groups").addEventListener("click", async (e) => {
   }
 });
 
-$("tabSave").onclick = () => showView("save");
-$("tabGroups").onclick = () => showView("groups");
+document.querySelectorAll("input[name=view]").forEach((r) => (r.onchange = () => showView(r.value)));
+$("refresh").onclick = loadTabs;
+chrome.storage.onChanged.addListener((c) => { if (c.originWin) loadTabs(); });
+let rt;
+const live = () => { clearTimeout(rt); rt = setTimeout(() => { if (!$("saveView").hidden) loadTabs(); }, 600); };
+["onCreated", "onRemoved", "onUpdated"].forEach((ev) => chrome.tabs[ev].addListener(live));
 $("saveBtn").onclick = save;
 $("filter").oninput = renderTabs;
 $("sortBy").onchange = renderTabs;

@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
   "name": "Tab Stash 标签分组收纳",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "批量把打开的网页收纳到分组中并关闭以释放内存,之后可一键批量重新打开。",
   "permissions": ["tabs", "storage", "downloads"],
   "options_page": "options.html",
+  "background": { "service_worker": "background.js" },
   "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
   "action": {
-    "default_popup": "popup.html",
     "default_title": "Tab Stash",
     "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" }
   }
