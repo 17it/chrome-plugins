@@ -36,3 +36,4 @@ button.sm.danger:hover{border-color:var(--dg);background:#fff1f1;color:var(--dg)
 .group .items{margin-top:6px;max-height:150px;border-radius:8px}
 .empty{color:var(--mt);text-align:center;padding:26px 10px}
 #msg{color:var(--p);text-align:center;margin-top:8px;min-height:18px}
+header h1 .gear{margin-left:auto;background:none;border:0;color:#fff;font-size:16px;cursor:pointer}

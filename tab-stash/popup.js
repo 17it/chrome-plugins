@@ -2,7 +2,12 @@ const $ = (id) => document.getElementById(id);
 let tabs = [];
 
 const getGroups = async () => (await chrome.storage.local.get({ groups: {} })).groups;
-const setGroups = (groups) => chrome.storage.local.set({ groups });
+const setGroups = async (groups) => {
+  await chrome.storage.local.set({ groups });
+  const r = await writeBackup(groups);
+  const el = document.getElementById("msg");
+  if (el && r === "failed") el.textContent = "⚠ 备份文件写入失败";
+};
 const isRealUrl = (u) => u && /^(https?|file|ftp):/.test(u);
 
 function showView(v) {
@@ -110,3 +115,4 @@ loadTabs();
 document.addEventListener("error", (e) => {
   if (e.target.tagName === "IMG") e.target.style.visibility = "hidden";
 }, true);
+$("settings").onclick = () => chrome.runtime.openOptionsPage();

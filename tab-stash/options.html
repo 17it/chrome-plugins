@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Tab Stash 备份设置</title>
+<link rel="stylesheet" href="popup.css">
+<style>body{width:auto;max-width:560px;margin:0 auto}section{padding:24px}h2{margin-top:0}p{color:var(--mt)}.box{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}button.primary{width:auto;padding:9px 18px}</style>
+</head>
+<body>
+<section>
+  <h2>备份设置</h2>
+  <div class="box">
+    <h3>备份文件夹</h3>
+    <p>每次增删分组后,会自动把全部数据写入该文件夹下的 <code>tab-stash-backup.json</code>。选择扩展所在目录(tab-stash)即可备份到“本目录”。</p>
+    <p>当前:<b id="cur">未选择(回退到 下载/TabStash/)</b></p>
+    <button id="pick" class="primary">选择文件夹</button>
+  </div>
+  <div class="box">
+    <h3>从备份恢复</h3>
+    <p>选择备份 JSON,与现有分组合并(同名分组内按网址去重)。</p>
+    <input type="file" id="file" accept=".json">
+  </div>
+  <div id="msg"></div>
+</section>
+<script src="backup.js"></script>
+<script src="options.js"></script>
+</body>
+</html>
