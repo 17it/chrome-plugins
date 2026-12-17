@@ -1,0 +1,38 @@
+:root{--p:#E6A23C;--p2:#F0B95A;--bg:#f4f5fb;--card:#fff;--bd:#e6e8f0;--tx:#1f2330;--mt:#8a90a2;--dg:#e5484d}
+*{box-sizing:border-box}
+body{width:440px;margin:0;font:13px/1.4 -apple-system,"PingFang SC",sans-serif;color:var(--tx);background:var(--bg)}
+header{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;padding:14px 16px 0}
+header h1{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
+header img{width:22px;height:22px}
+nav{display:flex;gap:4px}
+nav button{flex:1;padding:8px;border:0;background:transparent;color:rgba(255,255,255,.75);cursor:pointer;font-size:13px;border-radius:8px 8px 0 0}
+nav button.active{background:var(--bg);color:var(--p);font-weight:600}
+section{padding:12px 14px 14px}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0}
+.seg{display:flex;background:#f3ece0;border-radius:8px;padding:3px;flex:1}
+.seg label{flex:1;text-align:center;padding:5px;border-radius:6px;cursor:pointer;color:var(--mt)}
+.seg input{display:none}
+.seg label:has(input:checked){background:#fff;color:var(--p);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+input[type=text],input:not([type]){flex:1;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:#fff;outline:0;font-size:13px}
+input[type=text]:focus,input:not([type]):focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(230,162,60,.15)}
+input[type=checkbox]{accent-color:var(--p)}
+#tabList,.items{max-height:250px;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px}
+.tab{display:flex;gap:8px;align-items:center;padding:7px 10px;border-bottom:1px solid #f0f1f6;cursor:pointer}
+.tab:last-child{border-bottom:0}
+.tab:hover{background:#fdf7ec}
+.tab img{width:16px;height:16px;border-radius:3px}
+.tab span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.chk{display:flex;gap:6px;align-items:center;color:var(--mt)}
+button.primary{width:100%;padding:10px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border:0;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;box-shadow:0 4px 12px rgba(230,162,60,.35)}
+button.primary:hover{filter:brightness(1.07)}
+button.link{background:none;border:0;color:var(--p);cursor:pointer;font-size:12px;padding:2px 4px}
+button.sm{padding:4px 10px;border:1px solid var(--bd);background:#fff;border-radius:6px;cursor:pointer;font-size:12px;color:var(--tx)}
+button.sm:hover{border-color:var(--p);color:var(--p)}
+button.sm.danger{color:var(--dg)}
+button.sm.danger:hover{border-color:var(--dg);background:#fff1f1;color:var(--dg)}
+.group{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-bottom:10px;padding:10px;box-shadow:0 1px 4px rgba(30,30,80,.05)}
+.group h3{margin:0;font-size:14px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.group h3 small{color:var(--mt);font-weight:400;background:var(--bg);border-radius:10px;padding:1px 7px;margin-left:4px}
+.group .items{margin-top:6px;max-height:150px;border-radius:8px}
+.empty{color:var(--mt);text-align:center;padding:26px 10px}
+#msg{color:var(--p);text-align:center;margin-top:8px;min-height:18px}
