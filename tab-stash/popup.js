@@ -30,19 +30,56 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
+const selected = new Set();
+
+function ago(ts) {
+  if (!ts) return "";
+  const m = Math.floor((Date.now() - ts) / 60000);
+  if (m < 1) return "刚刚";
+  if (m < 60) return m + "分钟前";
+  if (m < 1440) return Math.floor(m / 60) + "小时前";
+  return Math.floor(m / 1440) + "天前";
+}
+
 function renderTabs() {
   const q = $("filter").value.toLowerCase();
-  $("tabList").innerHTML = tabs
-    .filter((t) => (t.title + t.url).toLowerCase().includes(q))
-    .map((t) => `<label class="tab"><input type="checkbox" data-id="${t.id}">
+  const sort = $("sortBy").value;
+  const list = tabs.filter((t) => (t.title + t.url).toLowerCase().includes(q));
+  if (sort === "oldest") list.sort((a, b) => (a.lastAccessed || 0) - (b.lastAccessed || 0));
+  else if (sort === "newest") list.sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0));
+  else if (sort === "active") list.sort((a, b) => (a.discarded ? 1 : 0) - (b.discarded ? 1 : 0) || (a.lastAccessed || 0) - (b.lastAccessed || 0));
+  $("tabList").innerHTML = list
+    .map((t) => `<label class="tab"><input type="checkbox" data-id="${t.id}" ${selected.has(t.id) ? "checked" : ""}>
       <img src="${t.favIconUrl ? esc(t.favIconUrl) : ""}">
-      <span title="${esc(t.url)}">${esc(t.title || t.url)}</span></label>`)
+      <span title="${esc(t.url)}">${esc(t.title || t.url)}</span>
+      ${t.audible ? '<em class="tag play" title="正在播放声音">🔊</em>' : ""}
+      ${t.discarded ? '<em class="tag zzz">已休眠</em>' : `<button class="sm" data-sleep="${t.id}" title="休眠以释放内存">休眠</button>`}
+      <small class="ago">${ago(t.lastAccessed)}</small></label>`)
     .join("") || '<div class="empty">没有可收纳的标签页</div>';
 }
 
+$("tabList").addEventListener("click", async (e) => {
+  const id = e.target.dataset && e.target.dataset.sleep;
+  if (!id) return;
+  e.preventDefault();
+  try {
+    await chrome.tabs.discard(+id);
+  } catch (err) {
+    $("msg").textContent = "休眠失败:" + err.message;
+  }
+  const t = await chrome.tabs.get(+id);
+  const i = tabs.findIndex((x) => x.id === +id);
+  if (i >= 0) tabs[i] = t;
+  renderTabs();
+});
+$("tabList").addEventListener("change", (e) => {
+  const id = +e.target.dataset.id;
+  if (e.target.checked) selected.add(id); else selected.delete(id);
+});
+
 async function save() {
   const name = $("groupName").value.trim();
-  const ids = [...document.querySelectorAll("#tabList input:checked")].map((c) => +c.dataset.id);
+  const ids = [...selected].filter((id) => tabs.some((t) => t.id === id));
   if (!name) return ($("msg").textContent = "请输入分组名");
   if (!ids.length) return ($("msg").textContent = "请先选择标签页");
   const groups = await getGroups();
@@ -57,6 +94,7 @@ async function save() {
   }
   await setGroups(groups);
   if ($("closeAfter").checked) await chrome.tabs.remove(ids);
+  selected.clear();
   $("msg").textContent = `已收纳 ${chosen.length} 个标签页到「${name}」(新增 ${added})`;
   loadTabs();
 }
@@ -106,8 +144,9 @@ $("tabSave").onclick = () => showView("save");
 $("tabGroups").onclick = () => showView("groups");
 $("saveBtn").onclick = save;
 $("filter").oninput = renderTabs;
-$("selAll").onclick = () => document.querySelectorAll("#tabList input").forEach((c) => (c.checked = true));
-$("selNone").onclick = () => document.querySelectorAll("#tabList input").forEach((c) => (c.checked = false));
+$("sortBy").onchange = renderTabs;
+$("selAll").onclick = () => document.querySelectorAll("#tabList input").forEach((c) => { c.checked = true; selected.add(+c.dataset.id); });
+$("selNone").onclick = () => document.querySelectorAll("#tabList input").forEach((c) => { c.checked = false; selected.delete(+c.dataset.id); });
 document.querySelectorAll("input[name=scope]").forEach((r) => (r.onchange = loadTabs));
 loadTabs();
 

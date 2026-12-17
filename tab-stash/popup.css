@@ -37,3 +37,8 @@ button.sm.danger:hover{border-color:var(--dg);background:#fff1f1;color:var(--dg)
 .empty{color:var(--mt);text-align:center;padding:26px 10px}
 #msg{color:var(--p);text-align:center;margin-top:8px;min-height:18px}
 header h1 .gear{margin-left:auto;background:none;border:0;color:#fff;font-size:16px;cursor:pointer}
+select{padding:7px 6px;border:1px solid var(--bd);border-radius:8px;background:#fff;font-size:12px;outline:0}
+.tag{font-style:normal;font-size:11px;border-radius:4px;padding:1px 5px;white-space:nowrap}
+.tag.zzz{background:#eef0f4;color:var(--mt)}
+.tab .ago{color:var(--mt);font-size:11px;min-width:46px;text-align:right;white-space:nowrap}
+.tab button.sm{padding:1px 6px;font-size:11px}
